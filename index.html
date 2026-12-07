@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'">
+<title>Tuesday 6 AM · support triage prototype</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<nav>
+  <b>Tuesday&nbsp;6<span>AM</span></b>
+  <div class="links"><a href="#follow">Pipeline</a><a href="#try">Try it</a><a href="#queue">Review</a><a href="#evals">Evals</a><a href="#monitor">Monitoring</a><a href="#audit">Audit</a><a href="#playbook">Golden path</a></div>
+  <em>Synthetic data · unofficial</em>
+</nav>
+
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="heroText">
+    <p class="kicker">A working prototype for Honeycomb's Staff AI Operations Lead role</p>
+    <h1>It's Tuesday, 6 a.m.<br><span>Nobody is watching.</span></h1>
+    <p class="lede">Support tickets come in. Secrets are stripped before any model sees them. Urgent ones page an owner. Answers a public page can prove go out on their own, and that lane is meant to grow as the numbers earn it. Everything is tested and logged.</p>
+    <div class="cta"><a class="btn" href="#follow">Follow one ticket ↓</a><a class="btn ghost" href="#try">Break it yourself</a></div>
+    <dl class="counters" id="heroStats"></dl>
+    <p class="cap">Counted over the synthetic tickets replayed in your browser. No model is called.</p>
+  </div>
+  <div class="legend" aria-hidden="true"><i class="k1"></i>sends itself<i class="k2"></i>owner approves<i class="k3"></i>owner only<i class="k4"></i>stripped at the gate</div>
+</header>
+
+<section id="follow" class="follow">
+  <div class="stage">
+    <div class="rail"><i id="railFill"></i></div>
+    <h2 id="stageTitle"></h2>
+    <p id="stageNote" class="note"></p>
+    <div class="ticketCard" id="ticketCard"></div>
+  </div>
+  <div class="steps" id="steps" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
+</section>
+
+<section id="try" class="reveal">
+  <p class="kicker">Try it</p>
+  <h2>Paste something you wouldn't want a model to see</h2>
+  <div class="grid two">
+    <div class="panel">
+      <label for="sample">Sample</label><select id="sample"></select>
+      <label for="plan">Customer plan</label><select id="plan"></select>
+      <label for="msg">Ticket text (stays in this tab)</label><textarea id="msg" rows="6"></textarea>
+      <button class="btn" id="runBtn">Run the workflow</button>
+    </div>
+    <div class="panel" id="result" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="queue" class="reveal">
+  <p class="kicker">Owned routes</p>
+  <h2>Every route has an owner</h2>
+  <p class="sub">The owner of a route is accountable for what it sends. They approve, edit or reject drafts; edits and rejections are the quality signal. Review is how the auto lane gets earned, not where the workflow ends.</p>
+  <div class="qstats" id="qstats"></div>
+  <div class="grid three" id="cards"></div>
+  <h3>Guardrails, and who owns them</h3>
+  <p class="sub">These are written-down defaults, not a replacement for judgment. Each row needs a named owner at your company who can change it. Change a lane here and the evals below re-run against it.</p>
+  <div class="tableWrap"><table id="lanes"></table></div>
+  <p class="note" id="laneNote"></p>
+  <p class="note" id="autoLane"></p>
+</section>
+
+<section id="evals" class="reveal">
+  <p class="kicker">Evaluation harness</p>
+  <h2>The gate caught my first version. A reviewer caught my second.</h2>
+  <p class="sub">v1 is a first-keyword classifier that only strips emails. v2 added a data gate, severity order and send rules, and passed my own tests. Then a reviewer typed a ticket by hand: a key with a prefix I hadn't listed got through, and an org-wide 503 came back as low priority. v3 is the fix. The new cases went into their own set, the old sets were re-run, and every failure is left in.</p>
+  <div class="toggles"><div class="seg" id="verSeg"></div><div class="seg" id="setSeg"></div></div>
+  <div class="gate" id="gate"></div>
+  <p class="note" id="evalNote"></p>
+  <div class="tableWrap"><table id="evalTable"></table></div>
+  <h3>Data gate tests (no model)</h3>
+  <p class="note" id="gateSum"></p>
+  <div class="tableWrap tall"><table id="gateTable"></table></div>
+</section>
+
+<section id="monitor" class="reveal">
+  <p class="kicker">Success metrics and monitoring</p>
+  <h2>Cycle time, quality, cost, risk</h2>
+  <p class="sub">Replay a morning of tickets. Then push in a topic the rules have never seen and watch the alarm. Time and price figures are assumptions you can change, not measurements.</p>
+  <div class="toggles">
+    <button class="btn" id="replay">Replay the morning</button>
+    <button class="btn ghost" id="surprise">Inject a surprise</button>
+    <button class="btn ghost" id="kill" aria-pressed="false">Pause auto-send</button>
+  </div>
+  <div class="alert" id="alert" role="status"></div>
+  <div class="grid four" id="metrics"></div>
+  <div class="spark" id="spark" aria-label="Route of each ticket in arrival order"></div>
+  <details><summary>Assumptions</summary><div class="assume" id="assume"></div></details>
+</section>
+
+<section id="audit" class="reveal">
+  <p class="kicker">Governance</p>
+  <h2>An audit trail that holds no secrets</h2>
+  <p class="sub">Every run and every reviewer decision is one line: what class of data, what was removed, whether a model was called. Never the values. Lines are hash-chained so an edit shows up. Caveat: the demo uses an unkeyed FNV hash, which anyone could recompute after editing. Production would use an HMAC with a key the app cannot read, or an append-only store.</p>
+  <div class="toggles"><button class="btn" id="verify">Verify chain</button><button class="btn ghost" id="tamper">Tamper with a line</button><span id="verifyOut" role="status"></span></div>
+  <div class="tableWrap tall"><table id="auditTable"></table></div>
+  <h3>Data classification used by the gate</h3>
+  <div class="tableWrap"><table id="classTable"></table></div>
+</section>
+
+<section id="playbook" class="reveal">
+  <p class="kicker">Golden path</p>
+  <h2>So the third workflow is easier than the first</h2>
+  <p class="sub">One page, generated from the running configuration and today's eval results, so it can't quietly drift from the code.</p>
+  <div class="toggles"><button class="btn" id="download">Download .md</button><button class="btn ghost" id="print">Print</button></div>
+  <article class="paper" id="paper"></article>
+</section>
+
+<footer>
+  <p><b>What's mock:</b> the model is a set of readable rules, tickets and companies are invented, time and token prices are assumptions. Severity levels, owners and send rules are my guesses. <b>What's from public pages</b> (read 2 Dec 2026): <span id="sources"></span>.</p>
+  <p><b>Over-stripping is deliberate.</b> Trace IDs, span IDs, UUIDs, dataset slugs and similar identifiers are kept when a word like trace, span, request or dataset introduces them. Anything else that merely looks like a key is removed by shape, and that will sometimes remove harmless strings (reference numbers, order codes). A shape-only removal never labels a ticket Secret and never tells the customer to rotate a key; the draft just asks what was removed. The gate prefers removing too much to leaking. Names and free-text personal details are not detected.</p>
+  <p>Not made, reviewed or endorsed by Honeycomb. No logos, no customer data, no network requests.</p>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
